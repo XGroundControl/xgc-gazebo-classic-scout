@@ -1,0 +1,94 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-gazebo-classic-scout",
+  "provides": [],
+  "consumes": [
+    {
+      "id": "gazebo.chassis",
+      "major": 1,
+      "owner": "xgc-gazebo-classic-scenes",
+      "minimum": "ros-noetic-xgc-gazebo-scene",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "verify",
+      "callsite": "scout/include/scout_gazebo/scout_skid_steer.hpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "ros-noetic-xgc-gazebo-scene",
+      "ci_input": true,
+      "requires": true,
+      "cmake_target": "XgcScene::SimulationService",
+      "link_file": "scout/CMakeLists.txt"
+    },
+    {
+      "id": "math.control",
+      "major": 1,
+      "owner": "xgc-math",
+      "minimum": "libxgc-math-control-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "scout/src/scout_unicycle_plugin.cpp",
+      "test": "scout/test/command_dynamics_test.cpp",
+      "producer_output": "libxgc-math-control-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "ros1.scout.noetic",
+      "major": 1,
+      "owner": "xgc-ros-msgs",
+      "minimum": "ros-noetic-scout-msgs",
+      "phases": [
+        "build",
+        "schema"
+      ],
+      "surface": "schema",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "scout/src/sim_scout_status.cpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "ros-noetic-scout-msgs",
+      "ci_input": true,
+      "requires": false
+    },
+    {
+      "id": "robot.scout.noetic",
+      "major": 1,
+      "owner": "xgc-ros-noetic-scout-description",
+      "minimum": "ros-noetic-xgc-scout-description",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "resource",
+      "install": "required",
+      "release": "verify",
+      "callsite": "scout/urdf/mini.xacro",
+      "test": ".xgc2/scripts/check_installed_packages.sh"
+    },
+    {
+      "id": "gazebo.ros-master",
+      "major": 1,
+      "owner": "xgc-gazebo-classic-scenes",
+      "minimum": "ros-noetic-xgc-gazebo-scene",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "verify",
+      "callsite": "scout/src/scout_skid_steer_model_plugin.cpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "ros-noetic-xgc-gazebo-scene",
+      "requires": true,
+      "ci_input": true,
+      "cmake_target": "XgcScene::RosMaster",
+      "link_file": "scout/CMakeLists.txt"
+    }
+  ]
+}

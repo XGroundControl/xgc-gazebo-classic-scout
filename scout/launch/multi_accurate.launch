@@ -1,0 +1,230 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="simulation_service_ref_json"/>
+  <arg name="target_id"/>
+    <arg name="dynamics_mode" default="wheel_physics"/>
+    <arg name="unicycle_linear_time_constant_s" default="0.005"/>
+    <arg name="unicycle_angular_time_constant_s" default="0.005"/>
+    <arg name="wheel_diagnostics" default="false"/>
+    <arg name="world_name"/>
+    <arg name="gui" default="true"/>
+    <arg name="rviz" default="true"/>
+    <arg name="rviz_config" default="$(find gazebo_sim_scout)/rviz/two_ugv_navigation.rviz"/>
+    <arg name="paused" default="false"/>
+    <arg name="enable_vrpn_server" default="false"/>
+    <arg name="vrpn_config" if="$(arg enable_vrpn_server)"/>
+    <arg name="vrpn_config" default="" unless="$(arg enable_vrpn_server)"/>
+    <arg name="enable_lidar" default="false"/>
+    <arg name="enable_rslidar" default="false"/>
+    <arg name="enable_camera" default="false"/>
+    <arg name="enable_simple_lidar" default="false"/>
+    <arg name="simple_lidar_pose" default="0 0 0.35 0 0 0"/>
+    <arg name="simple_lidar_acceleration" default="gpu"/>
+    <arg name="simple_lidar_rate_hz" default="10"/>
+    <arg name="simple_lidar_range_meters" default="20"/>
+    <arg name="simple_lidar_hfov_deg" default="360"/>
+    <arg name="simple_lidar_vfov_deg" default="57.29577951308232"/>
+    <arg name="simple_lidar_hres" default="360"/>
+    <arg name="simple_lidar_vres" default="16"/>
+    <arg name="wheel_contact_mu1" default="0.16"/>
+    <arg name="wheel_contact_mu2" default="1.0"/>
+    <arg name="wheel_contact_fdir1" default="0 0 1"/>
+    <arg name="wheel_contact_slip1" default="0.0"/>
+    <arg name="wheel_contact_slip2" default="0.0"/>
+    <arg name="wheel_pid_p" default="1.8"/>
+    <arg name="wheel_pid_i" default="10.0"/>
+    <arg name="wheelbase" default="0.451"/>
+    <arg name="wheel_track" default="0.416503"/>
+    <arg name="wheel_separation" default="$(arg wheel_track)"/>
+    <arg name="wheel_radius" default="0.08"/>
+    <arg name="wheel_effort_limit" default="6.0"/>
+    <arg name="wheel_velocity_limit" default="26.0"/>
+    <arg name="command_gain" default="1.01"/>
+    <!-- Shared base defaults. Per-robot args below can override these for calibration. -->
+    <arg name="angular_command_gain" default="1.46"/>
+    <arg name="command_delay_s" default="0.005"/>
+
+    <arg name="ugv1_dynamics_mode" default="$(arg dynamics_mode)"/>
+    <arg name="ugv1_unicycle_linear_time_constant_s" default="$(arg unicycle_linear_time_constant_s)"/>
+    <arg name="ugv1_unicycle_angular_time_constant_s" default="$(arg unicycle_angular_time_constant_s)"/>
+    <arg name="ugv1_wheel_diagnostics" default="$(arg wheel_diagnostics)"/>
+    <arg name="ugv1_ns" default="ugv1"/>
+    <arg name="ugv1_model_name" default="$(arg ugv1_ns)"/>
+    <arg name="ugv1_x" default="-4.0"/>
+    <arg name="ugv1_y" default="3.0"/>
+    <arg name="ugv1_z" default="0.181"/>
+    <arg name="ugv1_yaw" default="0.0"/>
+    <arg name="ugv1_wheel_contact_mu1" default="$(arg wheel_contact_mu1)"/>
+    <arg name="ugv1_wheel_contact_mu2" default="$(arg wheel_contact_mu2)"/>
+    <arg name="ugv1_wheel_contact_fdir1" default="$(arg wheel_contact_fdir1)"/>
+    <arg name="ugv1_wheel_contact_slip1" default="$(arg wheel_contact_slip1)"/>
+    <arg name="ugv1_wheel_contact_slip2" default="$(arg wheel_contact_slip2)"/>
+    <arg name="ugv1_wheel_pid_p" default="$(arg wheel_pid_p)"/>
+    <arg name="ugv1_wheel_pid_i" default="$(arg wheel_pid_i)"/>
+    <arg name="ugv1_wheel_effort_limit" default="$(arg wheel_effort_limit)"/>
+    <arg name="ugv1_wheel_velocity_limit" default="$(arg wheel_velocity_limit)"/>
+    <arg name="ugv1_command_gain" default="$(arg command_gain)"/>
+    <arg name="ugv1_angular_command_gain" default="$(arg angular_command_gain)"/>
+    <arg name="ugv1_command_delay_s" default="$(arg command_delay_s)"/>
+    <arg name="ugv1_enable_lidar" default="$(arg enable_lidar)"/>
+    <arg name="ugv1_enable_rslidar" default="$(arg enable_rslidar)"/>
+    <arg name="ugv1_enable_camera" default="$(arg enable_camera)"/>
+    <arg name="ugv1_enable_simple_lidar" default="$(arg enable_simple_lidar)"/>
+    <arg name="ugv1_simple_lidar_pose" default="$(arg simple_lidar_pose)"/>
+    <arg name="ugv1_simple_lidar_acceleration" default="$(arg simple_lidar_acceleration)"/>
+    <arg name="ugv1_simple_lidar_rate_hz" default="$(arg simple_lidar_rate_hz)"/>
+    <arg name="ugv1_simple_lidar_range_meters" default="$(arg simple_lidar_range_meters)"/>
+    <arg name="ugv1_simple_lidar_hfov_deg" default="$(arg simple_lidar_hfov_deg)"/>
+    <arg name="ugv1_simple_lidar_vfov_deg" default="$(arg simple_lidar_vfov_deg)"/>
+    <arg name="ugv1_simple_lidar_hres" default="$(arg simple_lidar_hres)"/>
+    <arg name="ugv1_simple_lidar_vres" default="$(arg simple_lidar_vres)"/>
+
+    <arg name="ugv2_dynamics_mode" default="$(arg dynamics_mode)"/>
+    <arg name="ugv2_unicycle_linear_time_constant_s" default="$(arg unicycle_linear_time_constant_s)"/>
+    <arg name="ugv2_unicycle_angular_time_constant_s" default="$(arg unicycle_angular_time_constant_s)"/>
+    <arg name="ugv2_wheel_diagnostics" default="$(arg wheel_diagnostics)"/>
+    <arg name="ugv2_ns" default="ugv2"/>
+    <arg name="ugv2_model_name" default="$(arg ugv2_ns)"/>
+    <arg name="ugv2_x" default="-4.0"/>
+    <arg name="ugv2_y" default="-3.0"/>
+    <arg name="ugv2_z" default="0.181"/>
+    <arg name="ugv2_yaw" default="0.0"/>
+    <arg name="ugv2_wheel_contact_mu1" default="$(arg wheel_contact_mu1)"/>
+    <arg name="ugv2_wheel_contact_mu2" default="$(arg wheel_contact_mu2)"/>
+    <arg name="ugv2_wheel_contact_fdir1" default="$(arg wheel_contact_fdir1)"/>
+    <arg name="ugv2_wheel_contact_slip1" default="$(arg wheel_contact_slip1)"/>
+    <arg name="ugv2_wheel_contact_slip2" default="$(arg wheel_contact_slip2)"/>
+    <arg name="ugv2_wheel_pid_p" default="$(arg wheel_pid_p)"/>
+    <arg name="ugv2_wheel_pid_i" default="$(arg wheel_pid_i)"/>
+    <arg name="ugv2_wheel_effort_limit" default="$(arg wheel_effort_limit)"/>
+    <arg name="ugv2_wheel_velocity_limit" default="$(arg wheel_velocity_limit)"/>
+    <arg name="ugv2_command_gain" default="$(arg command_gain)"/>
+    <arg name="ugv2_angular_command_gain" default="$(arg angular_command_gain)"/>
+    <arg name="ugv2_command_delay_s" default="$(arg command_delay_s)"/>
+    <arg name="ugv2_enable_lidar" default="$(arg enable_lidar)"/>
+    <arg name="ugv2_enable_rslidar" default="$(arg enable_rslidar)"/>
+    <arg name="ugv2_enable_camera" default="$(arg enable_camera)"/>
+    <arg name="ugv2_enable_simple_lidar" default="$(arg enable_simple_lidar)"/>
+    <arg name="ugv2_simple_lidar_pose" default="$(arg simple_lidar_pose)"/>
+    <arg name="ugv2_simple_lidar_acceleration" default="$(arg simple_lidar_acceleration)"/>
+    <arg name="ugv2_simple_lidar_rate_hz" default="$(arg simple_lidar_rate_hz)"/>
+    <arg name="ugv2_simple_lidar_range_meters" default="$(arg simple_lidar_range_meters)"/>
+    <arg name="ugv2_simple_lidar_hfov_deg" default="$(arg simple_lidar_hfov_deg)"/>
+    <arg name="ugv2_simple_lidar_vfov_deg" default="$(arg simple_lidar_vfov_deg)"/>
+    <arg name="ugv2_simple_lidar_hres" default="$(arg simple_lidar_hres)"/>
+    <arg name="ugv2_simple_lidar_vres" default="$(arg simple_lidar_vres)"/>
+
+    <include file="$(find gazebo_sim_worlds)/launch/native_world.launch">
+      <arg name="world" value="$(arg world_name)"/>
+      <arg name="paused" value="$(arg paused)"/>
+      <arg name="gui" value="$(arg gui)"/>
+      <arg name="ros_data" value="true"/>
+      <arg name="vrpn_config" value="$(arg vrpn_config)"/>
+    </include>
+
+    <include file="$(dirname)/spawn_accurate.launch">
+    <arg name="simulation_service_ref_json" value="$(arg simulation_service_ref_json)"/>
+    <arg name="target_id" value="$(arg target_id)"/>
+        <arg name="ns" value="$(arg ugv1_ns)" />
+        <arg name="dynamics_mode" value="$(arg ugv1_dynamics_mode)" />
+        <arg name="unicycle_linear_time_constant_s" value="$(arg ugv1_unicycle_linear_time_constant_s)" />
+        <arg name="unicycle_angular_time_constant_s" value="$(arg ugv1_unicycle_angular_time_constant_s)" />
+        <arg name="wheel_diagnostics" value="$(arg ugv1_wheel_diagnostics)" />
+        <arg name="model_name" value="$(arg ugv1_model_name)" />
+        <arg name="x" value="$(arg ugv1_x)" />
+        <arg name="y" value="$(arg ugv1_y)" />
+        <arg name="z" value="$(arg ugv1_z)" />
+        <arg name="yaw" value="$(arg ugv1_yaw)" />
+        <arg name="robot_description_param" value="/$(arg ugv1_ns)/robot_description" />
+        <arg name="pose_topic" value="/$(arg ugv1_ns)/simulation/ground_truth/pose" />
+        <arg name="twist_topic" value="/$(arg ugv1_ns)/simulation/ground_truth/twist" />
+        <arg name="world_frame" value="world" />
+        <arg name="tf_prefix" value="$(arg ugv1_ns)" />
+        <arg name="frame_prefix" value="$(arg ugv1_ns)/" />
+        <arg name="sensor_ns" value="$(arg ugv1_ns)" />
+        <arg name="enable_lidar" value="$(arg ugv1_enable_lidar)" />
+        <arg name="enable_rslidar" value="$(arg ugv1_enable_rslidar)" />
+        <arg name="enable_camera" value="$(arg ugv1_enable_camera)" />
+        <arg name="enable_simple_lidar" value="$(arg ugv1_enable_simple_lidar)" />
+        <arg name="simple_lidar_pose" value="$(arg ugv1_simple_lidar_pose)" />
+        <arg name="simple_lidar_acceleration" value="$(arg ugv1_simple_lidar_acceleration)"/>
+        <arg name="simple_lidar_rate_hz" value="$(arg ugv1_simple_lidar_rate_hz)"/>
+        <arg name="simple_lidar_range_meters" value="$(arg ugv1_simple_lidar_range_meters)"/>
+        <arg name="simple_lidar_hfov_deg" value="$(arg ugv1_simple_lidar_hfov_deg)"/>
+        <arg name="simple_lidar_vfov_deg" value="$(arg ugv1_simple_lidar_vfov_deg)"/>
+        <arg name="simple_lidar_hres" value="$(arg ugv1_simple_lidar_hres)"/>
+        <arg name="simple_lidar_vres" value="$(arg ugv1_simple_lidar_vres)"/>
+        <arg name="robot_state_publisher_ns" value="$(arg ugv1_ns)" />
+        <arg name="wheel_contact_mu1" value="$(arg ugv1_wheel_contact_mu1)" />
+        <arg name="wheel_contact_mu2" value="$(arg ugv1_wheel_contact_mu2)" />
+        <arg name="wheel_contact_fdir1" value="$(arg ugv1_wheel_contact_fdir1)" />
+        <arg name="wheel_contact_slip1" value="$(arg ugv1_wheel_contact_slip1)" />
+        <arg name="wheel_contact_slip2" value="$(arg ugv1_wheel_contact_slip2)" />
+        <arg name="wheel_pid_p" value="$(arg ugv1_wheel_pid_p)" />
+        <arg name="wheel_pid_i" value="$(arg ugv1_wheel_pid_i)" />
+        <arg name="wheelbase" value="$(arg wheelbase)" />
+        <arg name="wheel_track" value="$(arg wheel_track)" />
+        <arg name="wheel_separation" value="$(arg wheel_separation)" />
+        <arg name="wheel_radius" value="$(arg wheel_radius)" />
+        <arg name="wheel_effort_limit" value="$(arg ugv1_wheel_effort_limit)" />
+        <arg name="wheel_velocity_limit" value="$(arg ugv1_wheel_velocity_limit)" />
+        <arg name="command_gain" value="$(arg ugv1_command_gain)" />
+        <arg name="angular_command_gain" value="$(arg ugv1_angular_command_gain)" />
+        <arg name="command_delay_s" value="$(arg ugv1_command_delay_s)" />
+    </include>
+
+    <include file="$(dirname)/spawn_accurate.launch">
+    <arg name="simulation_service_ref_json" value="$(arg simulation_service_ref_json)"/>
+    <arg name="target_id" value="$(arg target_id)"/>
+        <arg name="ns" value="$(arg ugv2_ns)" />
+        <arg name="dynamics_mode" value="$(arg ugv2_dynamics_mode)" />
+        <arg name="unicycle_linear_time_constant_s" value="$(arg ugv2_unicycle_linear_time_constant_s)" />
+        <arg name="unicycle_angular_time_constant_s" value="$(arg ugv2_unicycle_angular_time_constant_s)" />
+        <arg name="wheel_diagnostics" value="$(arg ugv2_wheel_diagnostics)" />
+        <arg name="model_name" value="$(arg ugv2_model_name)" />
+        <arg name="x" value="$(arg ugv2_x)" />
+        <arg name="y" value="$(arg ugv2_y)" />
+        <arg name="z" value="$(arg ugv2_z)" />
+        <arg name="yaw" value="$(arg ugv2_yaw)" />
+        <arg name="robot_description_param" value="/$(arg ugv2_ns)/robot_description" />
+        <arg name="pose_topic" value="/$(arg ugv2_ns)/simulation/ground_truth/pose" />
+        <arg name="twist_topic" value="/$(arg ugv2_ns)/simulation/ground_truth/twist" />
+        <arg name="world_frame" value="world" />
+        <arg name="tf_prefix" value="$(arg ugv2_ns)" />
+        <arg name="frame_prefix" value="$(arg ugv2_ns)/" />
+        <arg name="sensor_ns" value="$(arg ugv2_ns)" />
+        <arg name="enable_lidar" value="$(arg ugv2_enable_lidar)" />
+        <arg name="enable_rslidar" value="$(arg ugv2_enable_rslidar)" />
+        <arg name="enable_camera" value="$(arg ugv2_enable_camera)" />
+        <arg name="enable_simple_lidar" value="$(arg ugv2_enable_simple_lidar)" />
+        <arg name="simple_lidar_pose" value="$(arg ugv2_simple_lidar_pose)" />
+        <arg name="simple_lidar_acceleration" value="$(arg ugv2_simple_lidar_acceleration)"/>
+        <arg name="simple_lidar_rate_hz" value="$(arg ugv2_simple_lidar_rate_hz)"/>
+        <arg name="simple_lidar_range_meters" value="$(arg ugv2_simple_lidar_range_meters)"/>
+        <arg name="simple_lidar_hfov_deg" value="$(arg ugv2_simple_lidar_hfov_deg)"/>
+        <arg name="simple_lidar_vfov_deg" value="$(arg ugv2_simple_lidar_vfov_deg)"/>
+        <arg name="simple_lidar_hres" value="$(arg ugv2_simple_lidar_hres)"/>
+        <arg name="simple_lidar_vres" value="$(arg ugv2_simple_lidar_vres)"/>
+        <arg name="robot_state_publisher_ns" value="$(arg ugv2_ns)" />
+        <arg name="wheel_contact_mu1" value="$(arg ugv2_wheel_contact_mu1)" />
+        <arg name="wheel_contact_mu2" value="$(arg ugv2_wheel_contact_mu2)" />
+        <arg name="wheel_contact_fdir1" value="$(arg ugv2_wheel_contact_fdir1)" />
+        <arg name="wheel_contact_slip1" value="$(arg ugv2_wheel_contact_slip1)" />
+        <arg name="wheel_contact_slip2" value="$(arg ugv2_wheel_contact_slip2)" />
+        <arg name="wheel_pid_p" value="$(arg ugv2_wheel_pid_p)" />
+        <arg name="wheel_pid_i" value="$(arg ugv2_wheel_pid_i)" />
+        <arg name="wheelbase" value="$(arg wheelbase)" />
+        <arg name="wheel_track" value="$(arg wheel_track)" />
+        <arg name="wheel_separation" value="$(arg wheel_separation)" />
+        <arg name="wheel_radius" value="$(arg wheel_radius)" />
+        <arg name="wheel_effort_limit" value="$(arg ugv2_wheel_effort_limit)" />
+        <arg name="wheel_velocity_limit" value="$(arg ugv2_wheel_velocity_limit)" />
+        <arg name="command_gain" value="$(arg ugv2_command_gain)" />
+        <arg name="angular_command_gain" value="$(arg ugv2_angular_command_gain)" />
+        <arg name="command_delay_s" value="$(arg ugv2_command_delay_s)" />
+    </include>
+
+
+
+    <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz" args="-d $(arg rviz_config)" />
+</launch>

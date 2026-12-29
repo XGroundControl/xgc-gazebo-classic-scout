@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="simulation_service_ref_json"/>
+  <arg name="target_id"/>
+  <arg name="ns" default="ugv1"/>
+  <arg name="world_name"/>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="false"/>
+  <arg name="rslidar_rate_hz" default="10"/>
+  <!-- Each timed revolution samples N distinct Gazebo sensor updates. -->
+  <arg name="rslidar_subscans" default="1"/>
+  <arg name="rslidar_min_range_meters" default="0.2"/>
+  <arg name="rslidar_range_meters" default="80.0"/>
+  <arg name="rslidar_hfov_deg" default="0"/>
+  <arg name="rslidar_vfov_deg" default="0"/>
+  <arg name="rslidar_hres" default="900"/>
+  <arg name="rslidar_vres" default="16"/>
+  <arg name="rslidar_pose" default="0 0 0.307 0 0 0"/>
+  <arg name="enable_simple_lidar" default="false"/>
+  <arg name="simple_lidar_pose" default="0 0 0.35 0 0 0"/>
+  <arg name="simple_lidar_acceleration" default="gpu"/>
+  <arg name="simple_lidar_rate_hz" default="10"/>
+  <arg name="simple_lidar_range_meters" default="20"/>
+  <arg name="simple_lidar_hfov_deg" default="360"/>
+  <arg name="simple_lidar_vfov_deg" default="57.29577951308232"/>
+  <arg name="simple_lidar_hres" default="360"/>
+  <arg name="simple_lidar_vres" default="16"/>
+  <arg name="wheel_contact_mu1" default="0.16"/>
+  <arg name="wheel_contact_mu2" default="1.0"/>
+  <arg name="wheel_contact_fdir1" default="0 0 1"/>
+  <arg name="wheel_contact_slip1" default="0.0"/>
+  <arg name="wheel_contact_slip2" default="0.0"/>
+  <arg name="wheel_pid_p" default="1.8"/>
+  <arg name="wheel_pid_i" default="10.0"/>
+  <arg name="wheel_effort_limit" default="6.0"/>
+  <arg name="wheel_velocity_limit" default="26.0"/>
+  <arg name="command_gain" default="1.01"/>
+  <arg name="command_delay_s" default="0.005"/>
+  <arg name="angular_command_gain" default="1.46"/>
+  <!-- false: LIO owns camera_init->body->base_link. Gazebo still publishes world TF. -->
+
+  <!-- Use the sibling launch so an older installed gazebo_sim_scout package
+       cannot silently win duplicate-package resolution. -->
+  <include file="$(dirname)/accurate.launch">
+    <arg name="simulation_service_ref_json" value="$(arg simulation_service_ref_json)"/>
+    <arg name="target_id" value="$(arg target_id)"/>
+    <arg name="ns" value="$(arg ns)"/>
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="enable_rslidar" value="true"/>
+    <arg name="rslidar_rate_hz" value="$(eval arg('rslidar_rate_hz') * arg('rslidar_subscans'))"/>
+    <arg name="rslidar_min_range_meters" value="$(arg rslidar_min_range_meters)"/>
+    <arg name="rslidar_range_meters" value="$(arg rslidar_range_meters)"/>
+    <arg name="rslidar_hfov_deg" value="$(arg rslidar_hfov_deg)"/>
+    <arg name="rslidar_vfov_deg" value="$(arg rslidar_vfov_deg)"/>
+    <arg name="rslidar_hres" value="$(arg rslidar_hres)"/>
+    <arg name="rslidar_vres" value="$(arg rslidar_vres)"/>
+    <arg name="rslidar_pose" value="$(arg rslidar_pose)"/>
+    <arg name="enable_simple_lidar" value="$(arg enable_simple_lidar)"/>
+    <arg name="simple_lidar_pose" value="$(arg simple_lidar_pose)"/>
+    <arg name="simple_lidar_acceleration" value="$(arg simple_lidar_acceleration)"/>
+    <arg name="simple_lidar_rate_hz" value="$(arg simple_lidar_rate_hz)"/>
+    <arg name="simple_lidar_range_meters" value="$(arg simple_lidar_range_meters)"/>
+    <arg name="simple_lidar_hfov_deg" value="$(arg simple_lidar_hfov_deg)"/>
+    <arg name="simple_lidar_vfov_deg" value="$(arg simple_lidar_vfov_deg)"/>
+    <arg name="simple_lidar_hres" value="$(arg simple_lidar_hres)"/>
+    <arg name="simple_lidar_vres" value="$(arg simple_lidar_vres)"/>
+    <arg name="wheel_contact_mu1" value="$(arg wheel_contact_mu1)"/>
+    <arg name="wheel_contact_mu2" value="$(arg wheel_contact_mu2)"/>
+    <arg name="wheel_contact_fdir1" value="$(arg wheel_contact_fdir1)"/>
+    <arg name="wheel_contact_slip1" value="$(arg wheel_contact_slip1)"/>
+    <arg name="wheel_contact_slip2" value="$(arg wheel_contact_slip2)"/>
+    <arg name="wheel_pid_p" value="$(arg wheel_pid_p)"/>
+    <arg name="wheel_pid_i" value="$(arg wheel_pid_i)"/>
+    <arg name="wheel_effort_limit" value="$(arg wheel_effort_limit)"/>
+    <arg name="wheel_velocity_limit" value="$(arg wheel_velocity_limit)"/>
+    <arg name="command_gain" value="$(arg command_gain)"/>
+    <arg name="command_delay_s" value="$(arg command_delay_s)"/>
+  <arg name="angular_command_gain" value="$(arg angular_command_gain)"/>
+  </include>
+
+  <node name="rslidar_points_pc2" pkg="gazebo_sim_scout" type="pointcloud_to_pointcloud2" output="screen">
+    <param name="subscans" type="int" value="$(arg rslidar_subscans)"/>
+    <param name="scan_rate_hz" type="double" value="$(arg rslidar_rate_hz)"/>
+    <param name="horizontal_samples" type="int" value="$(arg rslidar_hres)"/>
+    <param name="vertical_samples" type="int" value="$(arg rslidar_vres)"/>
+    <param name="vertical_fov_deg" type="double" value="$(arg rslidar_vfov_deg)"/>
+    <remap from="~in" to="/rslidar_points_raw"/>
+    <remap from="~out" to="/rslidar_points"/>
+  </node>
+</launch>

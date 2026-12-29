@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<package>
+  <name>gazebo_sim_scout</name>
+  <version>0.0.1</version>
+  <description>AgileX Scout 2.0 Simulator bringup</description>
+
+  <author email="ruixiang.du@westonrobot.com">Ruixiang Du</author>
+  <maintainer email="apt@xgroundcontrol.com">XGroundControl Maintainers</maintainer>
+  <maintainer email="ruixiang.du@westonrobot.com">Ruixiang Du</maintainer>
+
+  <license>BSD</license>
+  <license>Apache-2.0</license>
+
+  <url type="website">http://ros.org/wiki/scout_gazebo</url>
+  <url type="bugtracker">https://github.com/husky/husky_simulator/issues</url>
+  <url type="repository">https://github.com/westonrobot/scout_ros</url>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <build_depend>xgc2_gazebo_scene</build_depend>
+  <run_depend>xgc2_gazebo_scene</run_depend>
+  <build_depend version_gte="0.6.0-8~focal">libxgc-math-control-dev</build_depend>
+  <build_depend>roscpp</build_depend>
+  <build_depend>controller_interface</build_depend>
+  <build_depend>hardware_interface</build_depend>
+  <build_depend>pluginlib</build_depend>
+  <build_depend>urdf</build_depend>
+
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>gazebo_msgs</build_depend>
+  <build_depend>gazebo_dev</build_depend>
+  <build_depend>gazebo_plugins</build_depend>
+  <build_depend>boost</build_depend>
+  <build_depend>scout_msgs</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>tf2</build_depend>
+  <build_depend>tf2_ros</build_depend>
+  <build_depend>tf</build_depend>
+  <run_depend>roscpp</run_depend>
+  <run_depend>controller_interface</run_depend>
+  <run_depend>hardware_interface</run_depend>
+  <run_depend>pluginlib</run_depend>
+
+  <run_depend>geometry_msgs</run_depend>
+  <run_depend>gazebo_msgs</run_depend>
+  <run_depend>gazebo_dev</run_depend>
+  <run_depend>gazebo</run_depend>
+  <run_depend>scout_msgs</run_depend>
+  <run_depend>sensor_msgs</run_depend>
+  <run_depend>std_msgs</run_depend>
+  <run_depend>tf2</run_depend>
+  <run_depend>tf2_ros</run_depend>
+  <run_depend>tf</run_depend>
+  <run_depend>controller_manager</run_depend>
+  <run_depend>gazebo_plugins</run_depend>
+  <run_depend>gazebo_ros</run_depend>
+  <run_depend>gazebo_ros_control</run_depend>
+  <run_depend>gazebo_sim_worlds</run_depend>
+  <run_depend>xgc2_simple_lidar</run_depend>
+  <run_depend>joint_state_controller</run_depend>
+  <run_depend>joint_state_publisher</run_depend>
+  <run_depend>robot_state_publisher</run_depend>
+  <run_depend>roslaunch</run_depend>
+  <run_depend>rviz</run_depend>
+  <run_depend>scout_description</run_depend>
+  <run_depend>urdf</run_depend>
+  <run_depend>xacro</run_depend>
+  <run_depend>rostopic</run_depend>
+  <export>
+    <gazebo_ros plugin_path="${prefix}/plugins:${prefix}/../../lib"/>
+    <controller_interface plugin="${prefix}/scout_controllers.xml"/>
+  </export>
+  <test_depend>rostest</test_depend>
+  <test_depend>rospy</test_depend>
+  <test_depend>rosgraph_msgs</test_depend>
+  <test_depend>tf2_msgs</test_depend>
+  <test_depend>gazebo_sim_mecanum</test_depend>
+  <test_depend>std_srvs</test_depend>
+</package>

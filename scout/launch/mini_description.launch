@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="chassis_robot_id" default=""/>
+    <arg name="ns" default="/"/>
+    <arg name="urdf_extras" default="$(dirname)/../urdf/empty.urdf"/>
+    <arg name="enable_ros_control" default="false"/>
+    <arg name="robot_description_param" default="robot_description"/>
+    <arg name="frame_prefix" default=""/>
+    <arg name="sensor_ns" default="/"/>
+    <arg name="enable_lidar" default="false"/>
+    <arg name="enable_rslidar" default="false"/>
+    <arg name="enable_camera" default="false"/>
+    <arg name="rslidar_rate_hz" default="10"/>
+    <arg name="rslidar_min_range_meters" default="0.2"/>
+    <arg name="rslidar_range_meters" default="80.0"/>
+    <arg name="rslidar_hfov_deg" default="0"/>
+    <arg name="rslidar_vfov_deg" default="0"/>
+    <arg name="rslidar_hres" default="900"/>
+    <arg name="rslidar_vres" default="16"/>
+    <arg name="rslidar_pose" default="0 0 0.307 0 0 0"/>
+    <arg name="enable_simple_lidar" default="false"/>
+    <arg name="simple_lidar_pose" default="0 0 0.35 0 0 0"/>
+    <arg name="simple_lidar_acceleration" default="gpu"/>
+    <arg name="simple_lidar_rate_hz" default="10"/>
+    <arg name="simple_lidar_range_meters" default="20"/>
+    <arg name="simple_lidar_hfov_deg" default="360"/>
+    <arg name="simple_lidar_vfov_deg" default="57.29577951308232"/>
+    <arg name="simple_lidar_hres" default="360"/>
+    <arg name="simple_lidar_vres" default="16"/>
+    <arg name="wheel_contact_mu1" default="0.16"/>
+    <arg name="wheel_contact_mu2" default="1.0"/>
+    <arg name="wheel_contact_fdir1" default="0 0 1"/>
+    <arg name="wheel_contact_slip1" default="0.0"/>
+    <arg name="wheel_contact_slip2" default="0.0"/>
+    <arg name="wheelbase" default="0.451"/>
+    <arg name="wheel_track" default="0.416503"/>
+
+    <arg name="wheel_radius" default="0.08"/>
+    <arg name="wheel_mass" default="3.0"/>
+    <arg name="wheel_width" default="0.084"/>
+    <arg name="wheel_joint_damping" default="0.1"/>
+    <arg name="wheel_inertial_axial_offset" default="0.0"/>
+    <arg name="wheel_effort_limit" default="6.0"/>
+    <arg name="wheel_velocity_limit" default="26.0"/>
+
+    <param name="$(arg robot_description_param)" command="$(find xacro)/xacro '$(dirname)/../urdf/mini.xacro'
+        chassis_robot_id:=$(arg chassis_robot_id)
+        ns:=$(arg ns)
+        enable_ros_control:=$(arg enable_ros_control)
+        robot_description_param:=$(arg robot_description_param)
+        frame_prefix:=$(arg frame_prefix)
+        sensor_ns:=$(arg sensor_ns)
+        enable_lidar:=$(arg enable_lidar)
+        enable_rslidar:=$(arg enable_rslidar)
+        rslidar_rate_hz:=$(arg rslidar_rate_hz)
+        rslidar_min_range_meters:=$(arg rslidar_min_range_meters)
+        rslidar_range_meters:=$(arg rslidar_range_meters)
+        rslidar_hfov_deg:=$(arg rslidar_hfov_deg)
+        rslidar_vfov_deg:=$(arg rslidar_vfov_deg)
+        rslidar_hres:=$(arg rslidar_hres)
+        rslidar_vres:=$(arg rslidar_vres)
+        rslidar_pose:=&quot;$(arg rslidar_pose)&quot;
+        enable_camera:=$(arg enable_camera)
+        enable_simple_lidar:=$(arg enable_simple_lidar)
+        simple_lidar_pose:='$(arg simple_lidar_pose)'
+        simple_lidar_acceleration:=$(arg simple_lidar_acceleration)
+        simple_lidar_rate_hz:=$(arg simple_lidar_rate_hz)
+        simple_lidar_range_meters:=$(arg simple_lidar_range_meters)
+        simple_lidar_hfov_deg:=$(arg simple_lidar_hfov_deg)
+        simple_lidar_vfov_deg:=$(arg simple_lidar_vfov_deg)
+        simple_lidar_hres:=$(arg simple_lidar_hres)
+        simple_lidar_vres:=$(arg simple_lidar_vres)
+        wheel_contact_mu2:=$(arg wheel_contact_mu2)
+        wheel_contact_mu1:=$(arg wheel_contact_mu1)
+        wheel_contact_fdir1:='$(arg wheel_contact_fdir1)'
+        wheel_contact_slip1:=$(arg wheel_contact_slip1)
+        wheel_contact_slip2:=$(arg wheel_contact_slip2)
+        wheelbase:=$(arg wheelbase)
+        wheel_track:=$(arg wheel_track)
+        wheel_radius:=$(arg wheel_radius)
+        wheel_mass:=$(arg wheel_mass)
+        wheel_width:=$(arg wheel_width)
+        wheel_joint_damping:=$(arg wheel_joint_damping)
+        wheel_inertial_axial_offset:=$(arg wheel_inertial_axial_offset)
+        wheel_effort_limit:=$(arg wheel_effort_limit)
+        wheel_velocity_limit:=$(arg wheel_velocity_limit)
+        urdf_extras:=$(arg urdf_extras)" />
+</launch>

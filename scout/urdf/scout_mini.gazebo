@@ -1,0 +1,239 @@
+<?xml version="1.0"?>
+
+
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+    <xacro:macro name="scout_wheel_contact" params="link_name">
+        <gazebo reference="${link_name}">
+            <mu1 value="$(arg wheel_contact_mu1)"/>
+            <mu2 value="$(arg wheel_contact_mu2)"/>
+            <fdir1 value="$(arg wheel_contact_fdir1)"/>
+            <!-- Unlike mu1/mu2, slip is not a link-level URDF extension.
+                 Insert it into the existing collision's SDF contact surface. -->
+            <collision>
+                <surface>
+                    <friction>
+                        <ode>
+                            <slip1>$(arg wheel_contact_slip1)</slip1>
+                            <slip2>$(arg wheel_contact_slip2)</slip2>
+                        </ode>
+                    </friction>
+                </surface>
+            </collision>
+            <kp value="1000000.0"/>
+            <kd value="1.0"/>
+            <minDepth value="0.001"/>
+            <maxContacts value="16"/>
+        </gazebo>
+    </xacro:macro>
+
+    <!-- Wheel efforts belong to the native model plugin selected by extras.
+         enable_ros_control remains the historical geometry selection argument. -->
+
+    <gazebo reference="imu_link">
+        <!-- AgileX HI226 field-effective rate is 100 Hz.
+             Do not restore 200 Hz from rostopic hz or rosbag counts; those can
+             double-count packets. Paired with serial_imu in xgc2-robot-agilex.
+             Change both together and mention the counterpart in the commit. -->
+        <sensor name="imu_sensor" type="imu">
+            <always_on>true</always_on>
+            <update_rate>100.0</update_rate>
+            <visualize>false</visualize>
+            <!-- HI226 stationary standard deviations at 100 Hz.
+                 Order-of-magnitude only; not Allan / bias random walk.
+                 Plugin gaussianNoise must stay 0 so this is not doubled. -->
+            <imu>
+                <angular_velocity>
+                    <x>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>0.0013</stddev>
+                        </noise>
+                    </x>
+                    <y>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>0.0011</stddev>
+                        </noise>
+                    </y>
+                    <z>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>0.0007</stddev>
+                        </noise>
+                    </z>
+                </angular_velocity>
+                <linear_acceleration>
+                    <x>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>0.025</stddev>
+                        </noise>
+                    </x>
+                    <y>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>0.020</stddev>
+                        </noise>
+                    </y>
+                    <z>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>0.062</stddev>
+                        </noise>
+                    </z>
+                </linear_acceleration>
+            </imu>
+            <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+                <robotNamespace>$(arg ns)</robotNamespace>
+                <topicName>imu/data_raw</topicName>
+                <frameName>$(arg frame_prefix)imu_link</frameName>
+                <updateRateHZ>100.0</updateRateHZ>
+                <gaussianNoise>0.0</gaussianNoise>
+                <initialOrientationAsReference>false</initialOrientationAsReference>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+    <!-- Wheel contact allows lateral skid so differential yaw does not lock. -->
+    <xacro:scout_wheel_contact link_name="front_left_wheel_link"/>
+    <xacro:scout_wheel_contact link_name="front_right_wheel_link"/>
+    <xacro:scout_wheel_contact link_name="rear_left_wheel_link"/>
+    <xacro:scout_wheel_contact link_name="rear_right_wheel_link"/>
+
+    <xacro:if value="$(arg enable_lidar)">
+        <gazebo reference="laser_link">
+            <sensor type="ray" name="laser_sensor">
+              <pose>0 0 0 0 0 0</pose>
+              <visualize>false</visualize>
+              <update_rate>8</update_rate>
+              <ray>
+                <scan>
+                  <horizontal>
+                    <samples>720</samples>
+                    <resolution>1</resolution>
+                    <min_angle>-2.09439504</min_angle>
+                    <max_angle>2.09439504</max_angle>
+                  </horizontal>
+                </scan>
+                <range>
+                  <min>0.05</min>
+                  <max>8.0</max>
+                  <resolution>0.01</resolution>
+                </range>
+                <noise>
+                  <type>gaussian</type>
+                  <mean>0.0</mean>
+                  <stddev>0.01</stddev>
+                </noise>
+              </ray>
+              <plugin name="gazebo_ros_laser_sensor" filename="libgazebo_ros_laser.so">
+                <robotNamespace>$(arg sensor_ns)</robotNamespace>
+                <topicName>scan</topicName>
+                <frameName>$(arg frame_prefix)laser_link</frameName>
+              </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+
+    <xacro:if value="$(arg enable_rslidar)">
+        <gazebo reference="rslidar">
+            <!-- CPU ray (gpu_ray segfaults gzserver on this host).
+                 Real Helios-16 bag: 16 x 1800, pitch about +/-15 deg, 10 Hz.
+                 900 azimuth samples is a CPU compromise; 1800 is too heavy here. -->
+            <sensor type="ray" name="helios16">
+              <pose>0 0 0 0 0 0</pose>
+              <visualize>false</visualize>
+              <update_rate>$(arg rslidar_rate_hz)</update_rate>
+              <ray>
+                <scan>
+                  <horizontal>
+                    <samples>$(arg rslidar_hres)</samples>
+                    <resolution>1</resolution>
+                    <min_angle>${-(float('$(arg rslidar_hfov_deg)') * pi / 360 if float('$(arg rslidar_hfov_deg)') > 0 else 3.14159265)}</min_angle>
+                    <max_angle>${(float('$(arg rslidar_hfov_deg)') * pi / 360 if float('$(arg rslidar_hfov_deg)') > 0 else 3.14159265)}</max_angle>
+                  </horizontal>
+                  <vertical>
+                    <samples>$(arg rslidar_vres)</samples>
+                    <resolution>1</resolution>
+                    <min_angle>${-(float('$(arg rslidar_vfov_deg)') * pi / 360 if float('$(arg rslidar_vfov_deg)') > 0 else 0.261799)}</min_angle>
+                    <max_angle>${(float('$(arg rslidar_vfov_deg)') * pi / 360 if float('$(arg rslidar_vfov_deg)') > 0 else 0.261799)}</max_angle>
+                  </vertical>
+                </scan>
+                <range>
+                  <min>$(arg rslidar_min_range_meters)</min>
+                  <max>$(arg rslidar_range_meters)</max>
+                  <resolution>0.03</resolution>
+                </range>
+                <noise>
+                  <type>gaussian</type>
+                  <mean>0.0</mean>
+                  <stddev>0.01</stddev>
+                </noise>
+              </ray>
+              <plugin name="gazebo_ros_helios16" filename="libscout_gazebo_ros_block_laser.so">
+                <robotNamespace>$(arg sensor_ns)</robotNamespace>
+                <topicName>rslidar_points_raw</topicName>
+                <frameName>$(arg frame_prefix)rslidar</frameName>
+              </plugin>
+            </sensor>
+        </gazebo>
+    </xacro:if>
+
+    <xacro:if value="$(arg enable_camera)">
+        <gazebo reference="camera_link">
+          <sensor name="sensor_camera" type="depth">
+            <pose>0.0 0.0 0.0 0.0 0.0 0.0</pose>
+            <always_on>true</always_on>
+            <visualize>false</visualize>
+            <update_rate>10.0</update_rate>
+            <camera name="head">
+              <horizontal_fov>1.3962634</horizontal_fov>
+              <image>
+                  <width>640</width>
+                  <height>480</height>
+                  <format>R8G8B8</format>
+              </image>
+              <clip>
+                  <near>0.02</near>
+                  <far>300</far>
+              </clip>
+            </camera>
+
+            <plugin name="gazebo_ros_depth_camera_sensor" filename="libgazebo_ros_openni_kinect.so">
+              <robotNamespace>$(arg sensor_ns)</robotNamespace>
+              <baseline>0.2</baseline>
+              <alwaysOn>true</alwaysOn>
+              <updateRate>0.0</updateRate>
+              <cameraName>camera</cameraName>
+              <imageTopicName>color/image_raw</imageTopicName>
+              <cameraInfoTopicName>color/camera_info</cameraInfoTopicName>
+              <depthImageTopicName>depth/image_raw</depthImageTopicName>
+              <depthImageCameraInfoTopicName>depth/camera_info</depthImageCameraInfoTopicName>
+              <pointCloudTopicName>depth/points</pointCloudTopicName>
+              <frameName>$(arg frame_prefix)camera_optical_frame</frameName>
+              <pointCloudCutoff>0.5</pointCloudCutoff>
+              <pointCloudCutoffMax>3.0</pointCloudCutoffMax>
+              <distortionK1>0</distortionK1>
+              <distortionK2>0</distortionK2>
+              <distortionK3>0</distortionK3>
+              <distortionT1>0</distortionT1>
+              <distortionT2>0</distortionT2>
+              <CxPrime>0</CxPrime>
+              <Cx>0</Cx>
+              <Cy>0</Cy>
+              <focalLength>0</focalLength>
+              <hackBaseline>0</hackBaseline>
+            </plugin>
+        </sensor>
+        </gazebo>
+    </xacro:if>
+
+    <!-- Load the shared model only when enabled, so default xacro expansion
+         does not need to resolve the optional package. -->
+    <xacro:if value="$(arg enable_simple_lidar)">
+        <xacro:include filename="$(find xgc2_simple_lidar)/models/sensor.xacro" />
+        <gazebo reference="base_link">
+            <xacro:xgc2_simple_lidar_sensor namespace="$(arg ns)" pose="$(arg simple_lidar_pose)" acceleration="$(arg simple_lidar_acceleration)" rate="$(arg simple_lidar_rate_hz)" max_range="$(arg simple_lidar_range_meters)" samples="$(arg simple_lidar_hres)" layers="$(arg simple_lidar_vres)" horizontal_fov="${float('$(arg simple_lidar_hfov_deg)') * pi / 180}" vertical_fov="${float('$(arg simple_lidar_vfov_deg)') * pi / 180}" />
+        </gazebo>
+    </xacro:if>
+</robot>

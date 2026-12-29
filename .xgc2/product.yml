@@ -1,0 +1,67 @@
+apt:
+  depends:
+  - ros-noetic-xgc-gazebo-scene (>= 1.5.0-15)
+  - ros-noetic-xgc-simple-lidar (>= 1.4.0-2)
+  - ros-noetic-scout-msgs (>= 2.0.0-4)
+  - ros-noetic-urdf
+  - ros-noetic-xacro
+  - ros-noetic-xgc-scout-description (>= 0.4.10-16)
+  - ros-noetic-xgc-gazebo-sim-worlds (>= 1.4.1-19)
+  distribution: focal
+  install:
+  - ros-noetic-xgc-gazebo-sim-scout
+  package_architectures:
+    ros-noetic-xgc-gazebo-sim-scout:
+    - amd64
+    - arm64
+  packages:
+  - ros-noetic-xgc-gazebo-sim-scout
+id: xgc-gazebo-classic-scout
+kind: ros1-apt
+name: Gazebo Classic Scout
+ownership:
+  paths:
+  - /usr/share/xgc2/process-definitions/scout-gazebo-runtime.json
+  - /opt/ros/noetic/share/gazebo_sim_scout
+  - /opt/ros/noetic/lib/gazebo_sim_scout
+  - /opt/ros/noetic/share/gazebo_sim_scout/plugins/libscout_gazebo.so
+  - /opt/ros/noetic/lib/libscout_wheel_velocity_controller.so
+  - /opt/ros/noetic/share/gazebo_sim_scout/plugins/libscout_unicycle_plugin.so
+  - /opt/ros/noetic/share/gazebo_sim_scout/plugins/libscout_wheel_diagnostics.so
+  - /opt/ros/noetic/share/gazebo_sim_scout/plugins/libscout_implicit_wheel_plugin.so
+release:
+  apt_versions:
+    focal: 0.5.0-9
+  dependency_policy:
+    xgc-gazebo-classic-scenes: verify
+    xgc-math: rebuild
+    xgc-ros-msgs: rebuild
+    xgc-ros-noetic-scout-description: verify
+  ci_workflow: ci.yml
+  workflow: release.yml
+  ref: main
+  repository: XGroundControl/xgc-gazebo-classic-scout
+  requires:
+  - xgc-gazebo-classic-scenes
+  - xgc-math
+  - xgc-ros-noetic-scout-description
+ros:
+  distro: noetic
+  packages:
+  - gazebo_sim_scout
+schema: xgc2.product.v1
+summary: AgileX Scout Gazebo Classic simulation package for ROS Noetic.
+usage:
+  install: 'sudo apt update
+
+    sudo apt install ros-noetic-xgc-gazebo-sim-scout
+
+    '
+  notes: Native world and spawn require caller-provided prepared world grant, explicit simulation-v1
+    ServiceRef and target. The world owner provides the VRPN bridge when a VRPN configuration is selected.
+  smoke_test: 'test -f /opt/ros/noetic/share/gazebo_sim_scout/plugins/libscout_unicycle_plugin.so
+
+    test -f /opt/ros/noetic/share/gazebo_sim_worlds/launch/native_world.launch
+
+    '
+version: 0.5.0-9

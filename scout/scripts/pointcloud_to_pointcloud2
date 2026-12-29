@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Republish Gazebo block-laser PointCloud as Helios-16-like PointCloud2.
+
+One update per sweep preserves the XYZIR interface. Optional rolling sweeps
+take one azimuth sector per Gazebo update. XYZIRT carries actual sensor
+simulation seconds at sector granularity, without synthetic firing offsets.
+"""
+
+import math
+
+import rospy
+from sensor_msgs.msg import PointCloud, PointCloud2, PointField
+from sensor_msgs import point_cloud2
+
+
+N_RINGS = 16
+PITCH_MIN = math.radians(-15.0)
+PITCH_MAX = math.radians(15.0)
+
+
+def ring_of(x, y, z):
+    rng = math.sqrt(x * x + y * y + z * z)
+    if rng < 1e-6:
+        return 0
+    pitch = math.asin(max(-1.0, min(1.0, z / rng)))
+    u = (pitch - PITCH_MIN) / (PITCH_MAX - PITCH_MIN)
+    r = int(math.floor(u * N_RINGS))
+    if r < 0:
+        return 0
+    if r >= N_RINGS:
+        return N_RINGS - 1
+    return r
+
+
+FIELDS = [
+    PointField("x", 0, PointField.FLOAT32, 1),
+    PointField("y", 4, PointField.FLOAT32, 1),
+    PointField("z", 8, PointField.FLOAT32, 1),
+    PointField("intensity", 16, PointField.FLOAT32, 1),
+    PointField("ring", 20, PointField.UINT16, 1),
+]
+TIMED_FIELDS = FIELDS + [PointField("timestamp", 24, PointField.FLOAT64, 1)]
+
+
+def intensity_of(p):
+    rng = math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z)
+    return max(1.0, min(255.0, 80.0 / max(rng, 0.5)))
+
+
+def valid(p):
+    return math.isfinite(p.x) and math.isfinite(p.y) and math.isfinite(p.z)
+
+
+def convert(msg, pub):
+    points = [(p.x, p.y, p.z, intensity_of(p), ring_of(p.x, p.y, p.z))
+              for p in msg.points if valid(p)]
+    pub.publish(point_cloud2.create_cloud(msg.header, FIELDS, points))
+
+
+class RollingScan:
+    """Merge non-overlapping sectors from consecutive raw ray grids."""
+
+    def __init__(self, width, rings, subscans, scan_rate):
+        if not 2 <= subscans <= width or not 1 <= rings <= 65536:
+            raise ValueError("timed sweep needs 2..horizontal_samples updates and valid rings")
+        if not math.isfinite(scan_rate) or scan_rate <= 0:
+            raise ValueError("scan_rate_hz must be finite and positive")
+        self.width, self.rings, self.subscans = width, rings, subscans
+        self.period = 1.0 / (scan_rate * subscans)
+        self.reset()
+
+    def reset(self):
+        self.phase = 0
+        self.points = []
+        self.header = None
+        self.last_stamp = None
+
+    def update(self, msg):
+        if len(msg.points) != self.width * self.rings or not msg.header.frame_id:
+            self.reset()
+            raise ValueError("timed scan requires the complete Gazebo ray grid and a frame")
+        stamp = msg.header.stamp.to_sec()
+        if self.phase:
+            dt = stamp - self.last_stamp
+            if msg.header.frame_id != self.header.frame_id or not 0 < dt <= 1.5 * self.period:
+                # Never combine sensors, time epochs or sectors across a dropped update.
+                self.reset()
+        if not self.phase:
+            self.header = msg.header
+        self.last_stamp = stamp
+        begin = self.phase * self.width // self.subscans
+        end = (self.phase + 1) * self.width // self.subscans
+        # The owned block laser emits elevation-major rows including misses.
+        # Select by column before dropping non-finite returns to retain phase.
+        for column in range(begin, end):
+            for ring in range(self.rings):
+                p = msg.points[ring * self.width + column]
+                if valid(p):
+                    self.points.append((p.x, p.y, p.z, intensity_of(p), ring, stamp))
+        self.phase += 1
+        if self.phase == self.subscans:
+            cloud = point_cloud2.create_cloud(self.header, TIMED_FIELDS, self.points)
+            self.reset()
+            return cloud
+        return None
+
+
+def main():
+    global N_RINGS, PITCH_MIN, PITCH_MAX
+    rospy.init_node("pointcloud_to_pointcloud2")
+    N_RINGS = int(rospy.get_param("~vertical_samples", N_RINGS))
+    vertical_fov_deg = float(rospy.get_param("~vertical_fov_deg", 0.0))
+    if not 1 <= N_RINGS <= 65536:
+        raise ValueError("vertical_samples must encode UINT16 ring indices (1..65536)")
+    if not math.isfinite(vertical_fov_deg) or not 0 <= vertical_fov_deg <= 180:
+        raise ValueError("vertical_fov_deg must be finite in [0, 180]; 0 keeps the original FOV")
+    if vertical_fov_deg > 0:
+        PITCH_MIN = -math.radians(vertical_fov_deg) / 2.0
+        PITCH_MAX = -PITCH_MIN
+    subscans = int(rospy.get_param("~subscans", 1))
+    scan = None
+    if subscans != 1:
+        scan = RollingScan(int(rospy.get_param("~horizontal_samples")), N_RINGS,
+                           subscans, float(rospy.get_param("~scan_rate_hz")))
+    pub = rospy.Publisher("~out", PointCloud2, queue_size=5)
+
+    def publish(msg):
+        if scan is None:
+            return convert(msg, pub)
+        try:
+            cloud = scan.update(msg)
+        except ValueError as error:
+            rospy.logerr_throttle(1.0, str(error))
+            return
+        if cloud is not None:
+            pub.publish(cloud)
+
+    rospy.Subscriber("~in", PointCloud, publish, queue_size=5)
+    rospy.spin()
+
+
+if __name__ == "__main__":
+    main()
