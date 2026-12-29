@@ -61,7 +61,6 @@ jobs:
             --source-sha "$GITHUB_SHA" --ci-run-id "$GITHUB_RUN_ID" \
             --ci-workflow "$GITHUB_WORKFLOW" --ci-workflow-ref "$GITHUB_WORKFLOW_REF"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: inputs.prepare_action == 'release'
         with:
           name: xgc-gazebo-classic-scout-release-debs-${{ matrix.arch }}
           path: |
