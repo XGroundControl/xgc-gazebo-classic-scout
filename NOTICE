@@ -1,0 +1,22 @@
+Gazebo Classic Scout
+
+The Scout simulator and existing XGC adaptations retain their BSD 3-Clause
+terms. See LICENSE and LICENSES for XGC, Clearpath Robotics and Weston Robot
+notices. Original copyright notices are preserved in the source files.
+
+The simulation model derives from AgileX Robotics Scout and Clearpath Husky.
+https://github.com/agilexrobotics/ugv_gazebo_sim
+https://github.com/westonrobot/scout_ros
+https://github.com/husky/husky_simulator
+
+The simulation includes a range and angle adaptation of the Open Source
+Robotics Foundation block laser from gazebo_ros_pkgs 2.9.3.
+https://github.com/ros-simulation/gazebo_ros_pkgs
+See scout/vendor/gazebo_ros_block_laser.cpp and LICENSES/Apache-2.0.txt.
+
+The test-only wheel CAD and its license and attribution are in
+scout/test/fixtures/scout_description. This asset is excluded from the
+installed package.
+
+Only the new XGC release workflow templates are subject to
+LicenseRef-XGC-NonCommercial-1.0. Existing grants remain in effect.
